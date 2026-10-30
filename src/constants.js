@@ -32,7 +32,8 @@ export const GAME_COLS = {
   "2026": {
     "Game 1":  { start: 74, end: 76 },
     "Game 2":  { start: 77, end: 77 },
-    "Game 3":  { start: 78, end: 85 },
+    "Game 3":  { start: 78, end: 81 },
+    "Game 4":  { start: 82, end: 87 },
   }
 };
 export const PRIZE_OUTCOMES = {
@@ -60,6 +61,7 @@ export const PRIZE_OUTCOMES = {
   "2026": {
     "Game 1": { result: "split", winners: ["Dan", "Ollie"] },
     "Game 2": { result: "split", winners: ["Joe", "Helen"] },
-    "Game 3": { result: "inprogress", winners: [] },
+    "Game 3": { result: "split", winners: ["Phil", "Helen"] },
+    "Game 4": { result: "inprogress", winners: [] },
   }
 };
