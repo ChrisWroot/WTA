@@ -34,7 +34,8 @@ export const GAME_COLS = {
     "Game 2":  { start: 77, end: 77 },
     "Game 3":  { start: 78, end: 81 },
     "Game 4":  { start: 82, end: 84 },
-    "Game 5":  { start: 85, end: 89 },
+    "Game 5":  { start: 85, end: 87 },
+    "Game 6":  { start: 88, end: 93 },
   }
 };
 export const PRIZE_OUTCOMES = {
@@ -64,6 +65,7 @@ export const PRIZE_OUTCOMES = {
     "Game 2": { result: "split", winners: ["Joe", "Helen"] },
     "Game 3": { result: "split", winners: ["Phil", "Helen"] },
     "Game 4": { result: "win", winners: ["Gareth"] },
-    "Game 5": { result: "inprogress", winners: [] },
+    "Game 5": { result: "rollover", winners: [] },
+    "Game 6": { result: "inprogress", winners: [] },
   }
 };
