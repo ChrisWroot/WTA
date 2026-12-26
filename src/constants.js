@@ -66,6 +66,6 @@ export const PRIZE_OUTCOMES = {
     "Game 3": { result: "split", winners: ["Phil", "Helen"] },
     "Game 4": { result: "win", winners: ["Gareth"] },
     "Game 5": { result: "rollover", winners: [] },
-    "Game 6": { result: "inprogress", winners: [] },
+    "Game 6": { result: "inprogress", winners: [], overridePot: 100 },
   }
 };
