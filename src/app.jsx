@@ -165,19 +165,17 @@ export default function App() {
 
   const survivors = useMemo(() => getGameOutcome(gameData ? gameData.picks : {}), [gameData]);
 
-  // A round is only "in progress" if a still-alive entrant has an unresolved
-  // (no win/loss colour yet) pick in the most recent round. Previously this
-  // required every entrant to be eliminated, which is never true once a
-  // winner exists, so finished games always showed "in progress".
-  const pendingResults = useMemo(() => {
-    if (!rounds.length) return false;
-    const latestRound = rounds[rounds.length - 1];
-    return entrants.some(e => {
-      if (e.eliminated) return false;
-      const pk = e.picks.find(p => p.r === latestRound);
-      return pk && pk.w === null;
-    });
-  }, [entrants, rounds]);
+  // The outcome banner only appears once a round has been decided, using the
+  // result recorded in PRIZE_OUTCOMES. While a round is ongoing (or has no
+  // entry yet) nothing is shown, so it can never claim a rollover or split early.
+  const roundOutcome = (() => {
+    const o = PRIZE_OUTCOMES[season]?.[selectedGame];
+    if (!o || o.result === "inprogress") return null;
+    if (o.result === "win") return { text: "🏆 Winner: " + o.winners[0], bad: false };
+    if (o.result === "split") return { text: "🤝 Split: " + o.winners.join(" & "), bad: false };
+    if (o.result === "rollover") return { text: "🔴 Rollover — no survivors", bad: true };
+    return null;
+  })();
 
   const playerHistory = useMemo(() => {
     const teamMap = {};
@@ -576,12 +574,12 @@ export default function App() {
                         {gameData && (
               <div>
                 <div style={{ ...card({ marginBottom:14, display:"flex", alignItems:"center", gap:16, flexWrap:"wrap" }) }}>
-                  <div>
-                    <div style={{ fontSize:8, color:C.muted, letterSpacing:1.5, textTransform:"uppercase", marginBottom:3 }}>Round Outcome</div>
-                    <div style={{ fontSize:11, color:pendingResults?C.amber:survivors.length===0?C.red:C.green, fontWeight:500 }}>
-                      {pendingResults?"🟡 In progress":survivors.length===0?"🔴 Rollover — no survivors":survivors.length===1?"🏆 Winner: "+survivors[0]:"🤝 Split: "+survivors.join(" & ")}
+                  {roundOutcome && (
+                    <div>
+                      <div style={{ fontSize:8, color:C.muted, letterSpacing:1.5, textTransform:"uppercase", marginBottom:3 }}>Round Outcome</div>
+                      <div style={{ fontSize:11, color:roundOutcome.bad?C.red:C.green, fontWeight:500 }}>{roundOutcome.text}</div>
                     </div>
-                  </div>
+                  )}
                   <div style={{ display:"flex", gap:16, marginLeft:"auto" }}>
                     {[{l:"Entered",v:entrants.length,c:C.accent},{l:"Survived",v:survivors.length,c:C.green},{l:"Eliminated",v:entrants.filter(e=>e.eliminated).length,c:C.red}].map(s=>(
                       <div key={s.l} style={{ textAlign:"center" }}>
