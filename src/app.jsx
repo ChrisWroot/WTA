@@ -574,6 +574,18 @@ export default function App() {
                         {gameData && (
               <div>
                 <div style={{ ...card({ marginBottom:14, display:"flex", alignItems:"center", gap:16, flexWrap:"wrap" }) }}>
+                  {(() => {
+                    const pot = prizeData.games.find(g => g.season === season && g.game === selectedGame);
+                    if (!pot) return null;
+                    const carried = pot.totalPot - pot.gamePot;
+                    return (
+                      <div>
+                        <div style={{ fontSize:8, color:C.muted, letterSpacing:1.5, textTransform:"uppercase", marginBottom:3 }}>Prize Pot</div>
+                        <div style={{ fontFamily:"'Bebas Neue',sans-serif", fontSize:22, color:C.green, lineHeight:1 }}>£{pot.totalPot}</div>
+                        {carried > 0 && <div style={{ fontSize:9, color:C.muted, marginTop:2 }}>incl. £{carried} rollover</div>}
+                      </div>
+                    );
+                  })()}
                   {roundOutcome && (
                     <div>
                       <div style={{ fontSize:8, color:C.muted, letterSpacing:1.5, textTransform:"uppercase", marginBottom:3 }}>Round Outcome</div>
