@@ -8,6 +8,13 @@ const ABBR_FULL = {
   EVE:"Everton",FUL:"Fulham",WHU:"West Ham",IPS:"Ipswich",SUN:"Sunderland",
 };
 
+// Converts a 0-based column index (as used in GAME_COLS) to a sheet letter, e.g. 74 -> "BW".
+function colLetter(i) {
+  let n = i + 1, out = "";
+  while (n > 0) { const r = (n - 1) % 26; out = String.fromCharCode(65 + r) + out; n = Math.floor((n - 1) / 26); }
+  return out;
+}
+
 // Formats a season key (e.g. "2026") as "26/27" for any year, so new
 // seasons display correctly without needing a hardcoded ternary added
 // each time one starts.
@@ -437,6 +444,44 @@ export default function App() {
     return { games, leaderboard };
   }, [allData]);
 
+  // Downloads everything the app has loaded as an Excel file. SheetJS is loaded
+  // on demand so it doesn't add to the normal page load.
+  const exportData = async () => {
+    const XLSX = await import("xlsx");
+    const roundName = g => g.replace("Game", "Round");
+    const picksRows = [["Season", "Round", "Player", "Gameweek", "Team", "Result"]];
+    Object.entries(allData).forEach(([s, games]) => {
+      Object.entries(games).forEach(([g, gd]) => {
+        Object.entries(gd.picks || {}).forEach(([player, picks]) => {
+          picks.forEach(pk => picksRows.push([
+            seasonLabel(s), roundName(g), player, pk.r, pk.np ? "" : pk.t,
+            pk.np ? "No pick" : pk.w === true ? "Win" : pk.w === false ? "Loss" : "Pending",
+          ]));
+        });
+      });
+    });
+    const roundsRows = [["Season", "Round", "Sheet columns", "Result", "Winner(s)", "Entrants", "Round pot (£)", "Prize pot incl. rollover (£)"]];
+    prizeData.games.forEach(g => {
+      const c = GAME_COLS[g.season]?.[g.game];
+      roundsRows.push([
+        seasonLabel(g.season), roundName(g.game), c ? colLetter(c.start) + "-" + colLetter(c.end) : "",
+        g.outcome, g.winners.join(" & "), g.entrants, g.gamePot, g.totalPot,
+      ]);
+    });
+    const statsRows = [["Player", "Goal Guess wins", "Goal Guess (£)", "Sweepstake wins", "Sweepstake (£)", "WTA splits", "WTA wins", "WTA rollovers", "WTA (£)", "Total wins", "Total (£)"]];
+    overallStats.forEach(p => statsRows.push([p.player, p.ggWins, p.gg, p.ssWins, p.ss, p.wtaSplits, p.wtaWins, p.wtaRollovers, p.wta, p.totalWins, p.total]));
+    const notes = [[liveError
+      ? "Offline: exported from the saved snapshot, so recent rounds may be missing."
+      : "Exported from the live sheet."], ["Exported " + new Date().toLocaleString("en-GB")]];
+    const wb = XLSX.utils.book_new();
+    [["Picks", picksRows], ["Rounds", roundsRows], ["Overall Stats", statsRows], ["Notes", notes]].forEach(([name, rows]) => {
+      const ws = XLSX.utils.aoa_to_sheet(rows);
+      ws["!cols"] = rows[0].map((_, i) => ({ wch: i === 0 && name === "Notes" ? 70 : 16 }));
+      XLSX.utils.book_append_sheet(wb, ws, name);
+    });
+    XLSX.writeFile(wb, "WTA-export-" + new Date().toISOString().slice(0, 10) + ".xlsx");
+  };
+
   const C = {
     bg:"#080c15", surface:"#0d1525", border:"#1a2a45",
     accent:"#7aacff", green:"#22c55e", red:"#ef4444", amber:"#f59e0b",
@@ -504,6 +549,7 @@ export default function App() {
           <div style={{ display:"flex", alignItems:"center", gap:10 }}>
             {loading && <span style={{ fontSize:9, color:C.amber }}>⟳ syncing...</span>}
             {liveError && <span style={{ fontSize:9, color:C.muted }}>offline mode</span>}
+            <button onClick={exportData} disabled={loading} style={{ ...pill(false), opacity: loading ? 0.4 : 1 }}>Export</button>
           </div>
         </div>
       </div>
